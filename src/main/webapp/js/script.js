@@ -1,79 +1,83 @@
-document.addEventListener('DOMContentLoaded', function() {
-    // CTA Button in Hero Section
-    const ctaButton = document.querySelector('.cta-button');
-    if (ctaButton) {
-        ctaButton.addEventListener('click', function() {
-            alert('Welcome! Thanks for your interest from GitHub Actions CI/CD!');
-        });
+const FEATURE_INFO = {
+    fast: 'Our advanced caching and optimization techniques ensure lightning-fast load times.',
+    secure: 'We use industry-standard security protocols including SSL/TLS encryption and regular security audits.',
+    responsive: 'Our designs adapt seamlessly to all screen sizes using modern CSS Grid and Flexbox.',
+    scalable: 'Built with cloud-native architecture to handle millions of concurrent users.',
+    innovative: 'We stay ahead of the curve with cutting-edge technologies and modern development practices.',
+    support: 'Our expert support team is available around the clock to assist you with any questions.'
+};
+
+const ACTION_MESSAGES = {
+    'Request Demo': 'Thanks for your interest! Our team will contact you shortly to schedule a demo.',
+    'View Pricing': 'Our pricing plans are customized based on your needs. Contact us for a quote!',
+    'Read Documentation': 'Documentation is available at: docs.mywebsite.com'
+};
+
+function notify(message) {
+    alert(message);
+}
+
+function onClickAll(selector, handler) {
+    for (const element of document.querySelectorAll(selector)) {
+        element.addEventListener('click', handler);
+    }
+}
+
+function handleCtaClick() {
+    notify('Welcome! Thanks for your interest from GitHub Actions CI/CD!');
+}
+
+function handleFeatureClick(event) {
+    const { feature } = event.currentTarget.dataset;
+    notify(FEATURE_INFO[feature] ?? 'Learn more about this feature');
+}
+
+function handleActionClick(event) {
+    const message = ACTION_MESSAGES[event.currentTarget.textContent.trim()];
+    if (message) {
+        notify(message);
+    }
+}
+
+function getValidationError(name, email, message) {
+    if (!name || !email || !message) {
+        return 'Please fill in all fields';
+    }
+    if (!email.includes('@')) {
+        return 'Please enter a valid email address';
+    }
+    return null;
+}
+
+function handleContactSubmit() {
+    const fields = ['name', 'email', 'message'].map((id) => document.getElementById(id));
+    const [name, email, message] = fields.map((field) => field.value.trim());
+
+    const error = getValidationError(name, email, message);
+    if (error) {
+        notify(error);
+        return;
     }
 
-    // Feature Buttons
-    const featureButtons = document.querySelectorAll('.feature-button');
-    featureButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const feature = this.getAttribute('data-feature');
-            const featureInfo = {
-                fast: 'Our advanced caching and optimization techniques ensure lightning-fast load times.',
-                secure: 'We use industry-standard security protocols including SSL/TLS encryption and regular security audits.',
-                responsive: 'Our designs adapt seamlessly to all screen sizes using modern CSS Grid and Flexbox.',
-                scalable: 'Built with cloud-native architecture to handle millions of concurrent users.',
-                innovative: 'We stay ahead of the curve with cutting-edge technologies and modern development practices.',
-                support: 'Our expert support team is available around the clock to assist you with any questions.'
-            };
-            alert(featureInfo[feature] || 'Learn more about this feature');
-        });
-    });
+    notify(`Thank you, ${name}! Your message has been received. We'll get back to you soon at ${email}.`);
 
-    // Action Buttons
-    const actionButtons = document.querySelectorAll('.action-button');
-    actionButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const buttonText = this.textContent;
-            if (buttonText === 'Request Demo') {
-                alert('Thanks for your interest! Our team will contact you shortly to schedule a demo.');
-            } else if (buttonText === 'View Pricing') {
-                alert('Our pricing plans are customized based on your needs. Contact us for a quote!');
-            } else if (buttonText === 'Read Documentation') {
-                alert('Documentation is available at: docs.mywebsite.com');
-            }
-        });
-    });
-
-    // Contact Form Submission
-    const submitButton = document.querySelector('.submit-button');
-    if (submitButton) {
-        submitButton.addEventListener('click', function() {
-            const name = document.getElementById('name').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const message = document.getElementById('message').value.trim();
-            
-            if (!name || !email || !message) {
-                alert('Please fill in all fields');
-                return;
-            }
-            
-            if (!email.includes('@')) {
-                alert('Please enter a valid email address');
-                return;
-            }
-            
-            alert(`Thank you, ${name}! Your message has been received. We'll get back to you soon at ${email}.`);
-            
-            // Clear form
-            document.getElementById('name').value = '';
-            document.getElementById('email').value = '';
-            document.getElementById('message').value = '';
-        });
+    for (const field of fields) {
+        field.value = '';
     }
+}
 
-    // Smooth scrolling for navigation links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({ behavior: 'smooth' });
-            }
-        });
-    });
+function handleAnchorClick(event) {
+    event.preventDefault();
+    const href = event.currentTarget.getAttribute('href');
+    // A bare "#" is not a valid selector and would make querySelector throw
+    const target = href.length > 1 ? document.querySelector(href) : null;
+    target?.scrollIntoView({ behavior: 'smooth' });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelector('.cta-button')?.addEventListener('click', handleCtaClick);
+    onClickAll('.feature-button', handleFeatureClick);
+    onClickAll('.action-button', handleActionClick);
+    document.querySelector('.submit-button')?.addEventListener('click', handleContactSubmit);
+    onClickAll('a[href^="#"]', handleAnchorClick);
 });
