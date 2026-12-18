@@ -15,7 +15,7 @@ pipeline {
         }
         stage('deploy') {
             steps {
-                sh 'cp /var/lib/jenkins/workspace/pipelinejob/target/beautiful-website-1.0.0.war /home/ec2-user/apache-tomcat-10.1.62/webapps'
+                sh 'cp /var/lib/jenkins/workspace/pipelineJob/target/beautiful-website-1.0.0.war /home/ec2-user/apache-tomcat-10.1.62/webapps'
             }
         }
     }
